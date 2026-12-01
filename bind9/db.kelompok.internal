@@ -1,0 +1,20 @@
+$TTL 3600
+@   IN  SOA ns1.kelompok.internal. admin.kelompok.internal. (
+            2026112701 ; serial (naikkan setiap kali file ini diubah)
+            3600       ; refresh
+            900        ; retry
+            604800     ; expire
+            300 )      ; negative TTL
+
+@        IN  NS   ns1.kelompok.internal.
+@        IN  MX   10 mail.kelompok.internal.
+
+ns1      IN  A     10.33.109.85
+ca       IN  A     10.33.109.85
+www      IN  A     10.33.109.85
+admin    IN  A     10.33.109.85
+mail     IN  A     10.33.109.85
+webmail  IN  A     10.33.109.85
+
+@   IN  CAA 0 issue "ca.kelompok.internal"
+@   IN  CAA 0 iodef "mailto:admin@kelompok.internal"

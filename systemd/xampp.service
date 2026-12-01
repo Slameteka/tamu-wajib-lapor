@@ -1,0 +1,15 @@
+[Unit]
+Description=XAMPP (Apache + MariaDB)
+After=network-online.target named.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/lampp/lampp startapache
+ExecStart=/opt/lampp/lampp startmysql
+ExecStop=/opt/lampp/lampp stopapache
+ExecStop=/opt/lampp/lampp stopmysql
+
+[Install]
+WantedBy=multi-user.target

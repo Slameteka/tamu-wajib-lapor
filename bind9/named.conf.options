@@ -1,0 +1,25 @@
+
+tls local-tls {
+    cert-file "/etc/bind/certs/ns1.crt";
+    key-file  "/etc/bind/certs/ns1.key";
+};
+
+options {
+    directory "/var/cache/bind";
+
+    listen-on { any; };
+    listen-on-v6 { any; };
+    listen-on port 853 tls local-tls { any; };
+
+    allow-query { any; };
+    recursion yes;
+    allow-recursion   { localhost; 10.33.109.85; };
+    allow-query-cache { localhost; 10.33.109.85; };
+
+    forwarders { 1.1.1.1; 8.8.8.8; };
+    dnssec-validation auto;
+};
+
+trust-anchors {
+    kelompok.internal. static-ds 10567 13 2 "188C2CA626DCE6982ADE5D781E7E31802C47605693FEC80565DD40762F37CC03";
+};
