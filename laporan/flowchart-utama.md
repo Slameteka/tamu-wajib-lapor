@@ -5,24 +5,35 @@
 
 ```mermaid
 flowchart TD
-    A([Mulai]) --> B[/Pengguna akses layanan<br/>.kelompok.internal/]
+    A([Mulai]) --> P[Persiapan oleh Admin:<br/>daftar akun user mail + terbitkan sertifikat klien<br/>pasang Root CA di perangkat user]
+    P --> B[/User akses layanan<br/>.kelompok.internal/]
     B --> C[Bind9 resolve nama<br/>ke IP VPS]
-    C --> D[step-ca terbitkan sertifikat<br/>otomatis via ACME]
-    D --> E[Layanan pakai HTTPS/TLS<br/>dari CA sendiri]
-    E --> F{Perlu akses<br/>admin?}
-    F -- Tidak --> G[Akses www / webmail / mail<br/>gembok hijau, aman]
-    F -- Ya --> H{Punya sertifikat klien<br/>yang valid & tidak dicabut?}
-    H -- Tidak --> I[/Akses ditolak/]
-    H -- Ya --> J[Masuk panel admin<br/>mTLS]
-    G --> Z([Selesai])
+    C --> D[Layanan pakai HTTPS/TLS<br/>dari CA sendiri via ACME]
+    D --> E{Layanan apa<br/>yang diakses?}
+
+    E -- www --> F[Tampilkan halaman HTTPS<br/>gembok hijau]
+    F --> Z([Selesai])
+
+    E -- webmail --> G{User login mail<br/>alice/bob valid?}
+    G -- Tidak --> H[/Login ditolak/]
+    G -- Ya --> I[Akses inbox:<br/>kirim/terima email ber-TLS]
+    H --> Z
     I --> Z
-    J --> Z
+
+    E -- admin --> J{Punya sertifikat klien<br/>valid & tidak dicabut?}
+    J -- Tidak --> K[/Akses ditolak/]
+    J -- Ya --> L[Masuk panel admin<br/>mTLS]
+    K --> Z
+    L --> Z
 ```
 
 ## Narasi singkat (untuk dibacakan)
 
-1. Pengguna membuka layanan internal (contoh `www.kelompok.internal`).
-2. **Bind9** menerjemahkan nama domain ke IP server.
-3. **step-ca** (CA sendiri) sudah menerbitkan sertifikat otomatis lewat **ACME**, jadi semua layanan ber-HTTPS tanpa peringatan.
-4. Layanan biasa (web, webmail, mail) langsung bisa diakses dengan aman.
-5. Layanan **admin** dilindungi **mTLS**: hanya pemegang sertifikat klien yang valid (dan belum dicabut) yang boleh masuk.
+1. **Persiapan admin (sekali di awal):** admin mendaftarkan akun user mail (`alice`, `bob`), menerbitkan sertifikat klien untuk yang butuh akses admin, dan memasang Root CA di perangkat user. Tanpa ini, user belum bisa login webmail / masuk panel admin.
+2. User membuka layanan internal (contoh `www.kelompok.internal`).
+3. **Bind9** menerjemahkan nama domain ke IP server.
+4. Semua layanan sudah ber-HTTPS memakai sertifikat dari **CA sendiri** (diterbitkan otomatis via **ACME/step-ca**), jadi tanpa peringatan.
+5. Tergantung layanan:
+   - **www** → langsung tampil, aman.
+   - **webmail** → user harus **login akun mail** yang sudah didaftarkan admin.
+   - **admin** → dilindungi **mTLS**: hanya pemegang **sertifikat klien** yang valid & belum dicabut yang boleh masuk.
