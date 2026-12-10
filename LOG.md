@@ -18,7 +18,7 @@ Domain: `kelompok.internal`. CA: step-ca (`https://ca.kelompok.internal:9000`, h
 | 5 | DNSSEC, DoT, CAA | B | ✅ DNSSEC aktif (zona ter-sign, DS tersedia) |
 | 6 | Mail TLS (Postfix + Dovecot) | C | ✅ active (TLS mail/ns1 terbit) |
 | 7 | Roundcube + MariaDB | C | ✅ webmail HTTPS jalan, DB terhubung |
-| 8 | Fail2ban + hardening | B | ✅ Fail2ban 4 jail; ⬜ uji T19; ⬜ hardening |
+| 8 | Fail2ban + hardening | B | ✅ Fail2ban 4 jail (T19 teruji); ⬜ hardening |
 | 8B | Unbound (resolver validasi DNSSEC) | B | ✅ selesai (flag `ad` terbukti) |
 
 ---
@@ -99,19 +99,21 @@ Domain: `kelompok.internal`. CA: step-ca (`https://ca.kelompok.internal:9000`, h
 |---|---|---|---|
 | T03 | CA health | ✅ | `{"status":"ok"}` |
 | T04 | Rantai sertifikat | ✅ | `Verify return code: 0 (ok)` (webmail) |
-| T05 | HTTPS valid browser | ⬜ | perlu Root CA di laptop + screenshot gembok |
+| T05 | HTTPS valid browser | ✅ | Root CA dipasang di klien, gembok hijau (teruji) |
 | T07 | ACME issuance | ✅ | cert www/admin/webmail, mail, ns1 terbit |
 | T12 | DNSSEC | ✅ | Unbound `ad` + RRSIG |
-| T18 | Webmail | ⬜ | perlu login alice→bob di browser |
-| T19 | Fail2ban ban | ⬜ | perlu brute force dari IP non-ignore |
-| T24 | Roundcube ke DB | ⬜ | perlu `SELECT ... FROM users;` setelah login |
+| T18 | Webmail | ✅ | login alice→bob di browser berhasil (teruji) |
+| T19 | Fail2ban ban | ✅ | brute force dari IP non-ignore → masuk Banned IP list (teruji) |
+| T24 | Roundcube ke DB | ✅ | `SELECT ... FROM users;` menampilkan user (teruji) |
+
+> Catatan: seluruh langkah demo telah diuji berhasil pada latihan (2026-12-10).
 
 ---
 
 ## Sisa pekerjaan (TODO)
 
-- [ ] F7/T18: uji login `alice` → kirim ke `bob` → `bob` terima di browser (screenshot)
-- [ ] F7/T24: `SELECT user_id, username FROM users;` setelah login pertama
-- [ ] F8/T19: brute force SSH dari IP non-ignore → `Banned IP list` (screenshot)
+- [x] F7/T18: uji login `alice` → kirim ke `bob` → `bob` terima di browser (teruji)
+- [x] F7/T24: `SELECT user_id, username FROM users;` setelah login pertama (teruji)
+- [x] F8/T19: brute force SSH dari IP non-ignore → `Banned IP list` (teruji)
+- [x] T05: pasang Root CA di klien, gembok hijau (teruji)
 - [ ] F8 hardening: `ServerTokens Prod`/`ServerSignature Off`, `/dashboard` & `/phpmyadmin` tidak publik, `chmod 600 /etc/step-ca/password.txt`
-- [ ] T05: pasang Root CA di laptop penguji, screenshot gembok hijau
